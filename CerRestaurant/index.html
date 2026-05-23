@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CerRestaurant | Modern Flavor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+        }
+        :root {
+            --bg-color: #fbfbfb;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --accent: #10b981; 
+            --card-bg: #ffffff;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.02);
+        }
+        .logo {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .logo span { color: var(--accent); }
+        .nav-links { display: flex; align-items: center; }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-main);
+            margin: 0 18px;
+            font-weight: 500;
+            font-size: 15px;
+            transition: var(--transition);
+            position: relative;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -6px; left: 0; width: 0; height: 2px;
+            background-color: var(--accent);
+            transition: var(--transition);
+        }
+        .nav-links a:hover::after, 
+        .nav-links a.active::after { width: 100%; }
+        .nav-links a:hover { color: var(--accent); }
+        .btn-reservation {
+            padding: 10px 24px;
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            margin-left: 15px;
+            transition: var(--transition);
+        }
+        .btn-reservation:hover {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+        }
+        .menu-toggle { display: none; }
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 0 8%;
+            background: linear-gradient(rgba(255,255,255,0.75), rgba(255,255,255,0.5)), url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=2070') no-repeat center center/cover;
+        }
+        .hero-content { max-width: 600px; }
+        .hero-content h1 {
+            font-size: 54px;
+            line-height: 1.15;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        .hero-content p {
+            color: var(--text-muted);
+            margin-bottom: 35px;
+            font-size: 19px;
+        }
+        .hero-btns {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .btn-secondary {
+            display: inline-block;
+            padding: 14px 36px;
+            background: transparent;
+            color: var(--text-main);
+            border: 2px solid var(--text-main);
+            border-radius: 50px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .btn-secondary:hover {
+            background: var(--text-main);
+            color: white;
+        }
+        .btn-primary {
+            display: inline-block;
+            padding: 14px 36px;
+            background: var(--text-main);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        .btn-primary:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.2);
+        }
+        .menu-section { padding: 120px 8% 80px 8%; }
+        .section-title { text-align: center; margin-bottom: 50px; }
+        .section-title h2 { font-size: 38px; margin-bottom: 12px; font-weight: 600; }
+        .section-title p { color: var(--text-muted); }
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 45px;
+        }
+        .filter-btn {
+            padding: 10px 24px;
+            border: none;
+            background: #f1f5f9;
+            color: var(--text-muted);
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 6px 15px rgba(16, 185, 129, 0.2);
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+        .menu-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid rgba(0,0,0,0.01);
+        }
+        .menu-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.06);
+        }
+        .card-img { height: 220px; overflow: hidden; }
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+        .menu-card:hover .card-img img { transform: scale(1.06); }
+        .card-info { padding: 25px; }
+        .card-info h3 { margin-bottom: 8px; font-size: 21px; font-weight: 600; }
+        .card-info p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            height: 44px;
+        }
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #f1f5f9;
+        }
+        .price { font-weight: 700; color: var(--accent); font-size: 20px; }
+        .about-section { padding: 100px 8%; background: #f8fafc; }
+        .about-container {
+            display: flex;
+            align-items: center;
+            gap: 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .about-img {
+            flex: 1;
+            height: 450px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+        }
+        .about-img img { width: 100%; height: 100%; object-fit: cover; }
+        .about-content { flex: 1; }
+        .about-content .sub-title {
+            color: var(--accent);
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 14px;
+            display: block;
+            margin-bottom: 10px;
+        }
+        .about-content h2 { font-size: 36px; line-height: 1.2; margin-bottom: 20px; }
+        .about-content p { color: var(--text-muted); margin-bottom: 20px; }
+        .about-features { display: flex; gap: 25px; margin-top: 30px; }
+        .about-features .feature {
+            font-weight: 600;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .about-features .feature i { color: var(--accent); font-size: 18px; }
+        .testimonials-section { padding: 100px 8%; }
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .testimonial-card {
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid #f1f5f9;
+        }
+        .testimonial-card .stars { color: #fbbf24; margin-bottom: 15px; font-size: 14px; }
+        .testimonial-card p { color: var(--text-muted); font-style: italic; margin-bottom: 20px; font-size: 15px; }
+        .testimonial-card .user-info h5 { font-size: 16px; font-weight: 600; }
+        .testimonial-card .user-info span { font-size: 13px; color: #9ca3af; }
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 460px;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .close-modal {
+            position: absolute;
+            top: 20px; right: 25px;
+            font-size: 30px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+        .close-modal:hover { color: var(--text-main); }
+        .modal-content h3 { font-size: 24px; margin-bottom: 5px; }
+        .form-group { margin-bottom: 16px; }
+        #resForm input, #resForm select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            background: #f8fafc;
+            transition: var(--transition);
+        }
+        #resForm input:focus, #resForm select:focus {
+            border-color: var(--accent);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+        }
+        .main-footer {
+            text-align: center;
+            padding: 40px 8%;
+            background: #1e293b;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+        @media (max-width: 992px) {
+            .about-container { flex-direction: column; gap: 40px; }
+            .about-img { width: 100%; height: 350px; }
+        }
+        @media (max-width: 768px) {
+            .navbar { padding: 15px 6%; }
+            .nav-links {
+                position: fixed;
+                top: 70px; left: 0; width: 100%;
+                background: white;
+                flex-direction: column;
+                align-items: center;
+                box-shadow: 0 10px 15px rgba(0,0,0,0.05);
+                border-top: 1px solid #f1f5f9;
+                display: none; 
+                opacity: 0;
+                transform: translateY(-10px);
+                transition: all 0.3s ease;
+                padding: 20px 0;
+            }
+            .nav-links.show {
+                display: flex;
+                opacity: 1;
+                transform: translateY(0);
+            }
+            .nav-links a { margin: 12px 0; font-size: 16px; width: 100%; text-align: center; }
+            .btn-reservation { margin: 12px 0 0 0; }
+            .menu-toggle {
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                width: 24px;
+                height: 18px;
+                background: transparent;
+                border: none;
+                cursor: pointer;
+                padding: 0;
+                z-index: 1001;
+            }
+            .menu-toggle span {
+                width: 100%;
+                height: 3px;
+                background-color: var(--text-main);
+                border-radius: 2px;
+                transition: var(--transition);
+            }
+            .menu-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+            .menu-toggle.open span:nth-child(2) { opacity: 0; }
+            .menu-toggle.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+            .hero-content h1 { font-size: 38px; }
+            .hero-content p { font-size: 16px; }
+            .filter-buttons { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">Cer<span>Restaurant</span></div>
+        <nav class="nav-links" id="navLinks">
+            <a href="#hero" class="active">Homepage</a>
+            <a href="#menu">Menu</a>
+            <a href="#about">About Us</a>
+            <a href="#testimonials">Comments</a>
+            <button class="btn-reservation open-res-modal">Reservation</button>
+        </nav>
+        <button class="menu-toggle" id="menuToggle" aria-label="Menüyü Aç">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </header>
+
+    <section id="hero" class="hero">
+        <div class="hero-content">
+            <h1>Fresh Ingredients, <br>Unforgettable Flavors</h1>
+            <p>Traditional flavors prepared with modern touches, in the heart of the city.</p>
+            <div class="hero-btns">
+                <a href="#menu" class="btn-primary">Explore the Menu</a>
+                <button class="btn-secondary open-res-modal">Book a Table</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="menu" class="menu-section">
+        <div class="section-title">
+            <h2>Featured Flavors</h2>
+            <p>Special recipes selected for you by our chef.</p>
+        </div>
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="dinner">Main course</button>
+            <button class="filter-btn" data-filter="dessert">Desserts</button>
+            <button class="filter-btn" data-filter="drinks">Drinks</button>
+        </div>
+        <div class="menu-grid" id="menuGrid"></div>
+    </section>
+
+    <section id="about" class="about-section">
+        <div class="about-container">
+            <div class="about-img">
+                <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=800" alt="Mutfak">
+            </div>
+            <div class="about-content">
+                <span class="sub-title">Our Story</span>
+                <h2>Cooked with passion. <br>Presented with love.</h2>
+                <p>Our journey, which began in a small botanical garden in 2018, has today transformed into a culinary destination blended with a modern understanding of gastronomy.</p>
+                <p>By combining organic products sourced directly from local producers with the creative techniques of our chefs, we offer not just a dinner, but an experience.</p>
+                <div class="about-features">
+                    <div class="feature"><i class="fa-solid fa-leaf"></i> %100 Organic</div>
+                    <div class="feature"><i class="fa-solid fa-utensils"></i>Professional Chefs</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="testimonials" class="testimonials-section">
+        <div class="section-title">
+            <h2>Comments from our guests</h2>
+            <p>Our valued guests who shared their experiences with us.</p>
+        </div>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                <p>"The Truffle Ribeye was one of the best steaks I've ever had. The atmosphere was extremely pleasant and the staff were very attentive."</p>
+                <div class="user-info">
+                    <h5>Ahmet Yılmaz</h5>
+                    <span>Gourmet</span>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                <p>"San Sebastian fully deserves the praise it has received. The fluid consistency was exactly as it should be."</p>
+                <div class="user-info">
+                    <h5>Elif Kaya</h5>
+                    <span>Food Blogger</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal" id="resModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3>Table Reservation</h3>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">Please fill in all your information completely.</p>
+            <form id="resForm">
+                <div class="form-group"><input type="text" placeholder="Your Name and Surname" required></div>
+                <div class="form-group"><input type="tel" placeholder="Your Phone Number" required></div>
+                <div class="form-group"><input type="date" required></div>
+                <div class="form-group">
+                    <select required>
+                        <option value="" disabled selected>Select Number of People</option>
+                        <option value="1">1 Person</option>
+                        <option value="2">2 Person</option>
+                        <option value="3">3 Person</option>
+                        <option value="4">4+ Person</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; border: none; cursor: pointer;">Complete Your Reservation</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="main-footer">
+        <p>&copy; 2026 CerRestaurant. All Rights Reserved by Ege Vural | Developed by Ege Vural</p>
+    </footer>
+
+    <script>
+        const menuItems = [
+            {
+                id: 1,
+                title: "Truffle Grilled Ribeye Steak",
+                category: "dinner",
+                price: "$ 14.25",
+                img: "https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=600",
+                desc: "Ribeye steak marinated in fresh thyme and truffle oil, cooked to perfection over a wood fire."
+            },
+            {
+                id: 2,
+                title: "Mediterranean Avocado & Salmon",
+                category: "dinner",
+                price: "$ 9.20",
+                img: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?q=80&w=600",
+                desc: "Grilled fresh salmon fillet, mesclun greens with citrus dressing, and fresh avocado slices.."
+            },
+            {
+                id: 3,
+                title: "San Sebastian Cheesecake",
+                category: "dessert",
+                price: "$ 3.7",
+                img: "./img/sansebastian.jpg",
+                desc: "A truly authentic Basque recipe: completely gooey inside and perfectly caramelized on top."
+            },
+            {
+                id: 4,
+                title: "Pistachio Croissant",
+                category: "dessert",
+                price: "$ 2.52",
+                img: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?q=80&w=600",
+                desc: "Crispy croissants layered with French butter and filled with a rich, homemade pistachio cream filling."
+            },
+            {
+                id: 5,
+                title: "Homemade Pasta with Basil",
+                category: "dinner",
+                price: "$ 5.69",
+                img: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?q=80&w=600",
+                desc: "Freshly made pasta daily in the kitchen, served with a special Italian basil pesto sauce and pine nuts."
+            },
+            {
+                id: 6,
+                title: "Matcha Latte",
+                category: "drinks",
+                price: "$ 2.09",
+                img: "https://images.unsplash.com/photo-1536256263959-770b48d82b0a?q=80&w=600",
+                desc: "A synthesis of premium organic matcha powder from the Uji region and warm, creamy oat milk."
+            },
+            {
+                id: 7,
+                title: "Cold Brew Tonic",
+                category: "drinks",
+                price: "$ 2.29",
+                img: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?q=80&w=600",
+                desc: "16-hour cold-brewed premium coffee beans, premium tonic, and fresh mint leaves."
+            }
+        ];
+
+        const menuGrid = document.getElementById('menuGrid');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const modal = document.getElementById('resModal');
+        const openModalBtns = document.querySelectorAll('.open-res-modal');
+        const closeModalBtn = document.querySelector('.close-modal');
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+        const resForm = document.getElementById('resForm');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            displayMenuItems(menuItems);
+            setupNavbarScroll();
+        });
+
+        function displayMenuItems(items) {
+            if (!menuGrid) return;
+            if (items.length === 0) {
+                menuGrid.innerHTML = `<p style="text-align:center; width:100%; color:var(--text-muted);">Bu kategoride ürün bulunamadı.</p>`;
+                return;
+            }
+            menuGrid.innerHTML = items.map((item) => {
+                return `<article class="menu-card">
+                            <div class="card-img"><img src="${item.img}" alt="${item.title}" loading="lazy"></div>
+                            <div class="card-info">
+                                <h3>${item.title}</h3>
+                                <p>${item.desc}</p>
+                                <div class="card-footer">
+                                    <span class="price">${item.price}</span>
+                                    <button class="btn-primary" style="padding: 8px 20px; font-size: 13px; background: transparent; color: var(--accent); border: 1px solid var(--accent); cursor:pointer; font-weight:500;">İncele</button>
+                                </div>
+                            </div>
+                        </article>`;
+            }).join('');
+        }
+
+        if (menuToggle && navLinks) {
+            menuToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                navLinks.classList.toggle('show');
+                menuToggle.classList.toggle('open'); 
+            });
+            document.querySelectorAll('#navLinks a, #navLinks button').forEach(element => {
+                element.addEventListener('click', () => {
+                    navLinks.classList.remove('show');
+                    menuToggle.classList.remove('open');
+                });
+            });
+            document.addEventListener('click', (e) => {
+                if (!navLinks.contains(e.target) && !menuToggle.contains(e.target)) {
+                    navLinks.classList.remove('show');
+                    menuToggle.classList.remove('open');
+                }
+            });
+        }
+
+        filterBtns.forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+                const category = e.currentTarget.dataset.filter;
+                displayMenuItems(category === 'all' ? menuItems : menuItems.filter(item => item.category === category));
+            });
+        });
+
+        function setupNavbarScroll() {
+            const sections = document.querySelectorAll('section');
+            const navAnchorLinks = document.querySelectorAll('#navLinks a');
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    if (window.pageYOffset >= section.offsetTop - 150) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                navAnchorLinks.forEach(a => {
+                    a.classList.remove('active');
+                    const href = a.getAttribute('href');
+                    if (current && href && href.includes(current)) {
+                        a.classList.add('active');
+                    }
+                });
+            });
+        }
+
+        if (openModalBtns && modal && closeModalBtn) {
+            openModalBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modal.style.display = 'flex';
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+            const closeModal = () => {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            };
+            closeModalBtn.addEventListener('click', closeModal);
+            window.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+        }
+
+        if (resForm) {
+            resForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                alert('Rezervasyon talebiniz başarıyla alındı! Sizinle en kısa sürede iletişime geçeceğiz.');
+                resForm.reset();
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            });
+        }
+    </script>
+</body>
+</html>
